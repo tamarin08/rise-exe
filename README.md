@@ -2,6 +2,8 @@
 
 An aggressively Y2K alarm clock that refuses to close until you wake up.
 
+**[Try the alarm in your browser](https://tamarin08.github.io/rise-exe/)**
+
 A compact Windows alarm clock and countdown timer with a blue-and-chrome WPF interface, an AM/PM segmented display, and an audio-driven spectrum monitor. Original artwork and procedural compositions; no sampled recordings.
 
 ![RISE desktop interface](docs/screenshots/idle.png)
