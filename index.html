@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RISE.EXE: the alarm clock that won't close</title>
+<meta name="description" content="An aggressively Y2K alarm clock for Windows that refuses to close until you wake up.">
+<meta name="theme-color" content="#152a3c">
+<meta property="og:title" content="RISE.EXE">
+<meta property="og:description" content="An aggressively Y2K alarm clock for Windows that refuses to close until you wake up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tamarin08.github.io/rise-exe/">
+<meta property="og:image" content="https://tamarin08.github.io/rise-exe/screenshots/idle.png">
+<link rel="icon" href="rise.svg" type="image/svg+xml">
+<style>
+:root{--ink:#0b2033;--navy:#0a2746;--deep:#061a2c;--pale:#d5e5f5;--sky:#b1e7ff;--lit:#8fe3ff;--lime:#b2ff55;--pink:#ff8cc4;
+--metal:linear-gradient(#f0f9ff,#afc4d4 36%,#7f97ab 49%,#6d879d 51%,#b4cadb 80%,#e6f0f5);
+--mono:Consolas,"Lucida Console",Menlo,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 48px;color:var(--pale);font:16px/1.6 var(--mono);
+background:#152a3c repeating-linear-gradient(0deg,#0000 0 3px,#0002 3px 4px)}
+a{color:var(--sky)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.window{max-width:900px;margin:auto;border:2px solid #e6f0f5;outline:3px solid #071522;background:#283e54;box-shadow:0 24px 60px #0009}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:var(--metal);color:var(--ink);font-weight:700;border-bottom:3px solid #071522}
+.bar img{width:20px;height:20px}
+.bar button{margin-left:auto;width:44px;height:36px;padding:0;font-size:20px;line-height:1}
+.body{padding:12px;display:grid;gap:12px}
+.panel{border:3px solid #071522;border-radius:8px;box-shadow:inset 0 0 0 2px #d6e4ee,inset 0 0 0 7px #5d7a92,inset 0 0 0 8px #071522;padding:28px;background:var(--navy)}
+.chrome{background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 28px}
+h1{font:italic 900 clamp(34px,8vw,64px)/1 "Arial Black",Arial,sans-serif;letter-spacing:-.04em;color:#142d49;text-shadow:0 2px 0 #fff}
+.speaker{flex:none;width:84px;height:84px;border-radius:50%;border:2px solid #071522;background:radial-gradient(circle,#e8f6ff 0 7%,#2b7fc4 8% 24%,#071522 25% 30%,#0000 31%),repeating-radial-gradient(circle,#8fa6b8 0 4px,#14293c 5px 8px)}
+.lcd{background:linear-gradient(#1c4f86,#04204a 60%,#0d3c6b)}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+#clock{display:block;width:100%;max-width:600px;margin:14px auto;filter:drop-shadow(0 0 6px #3ab4ff88)}
+#clock .off{fill:#12395c}#clock .on{fill:var(--lit)}
+.pitch{font-size:clamp(18px,3vw,23px);line-height:1.4;color:#fff;max-width:30em}
+#bars{display:flex;gap:4px;align-items:flex-end;height:44px;margin-top:18px}
+#bars i{flex:1;height:100%;background:#48c7b5;transform:scaleY(.07);transform-origin:bottom}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+.btn,button{display:inline-block;font:700 16px/1.2 var(--mono);color:var(--ink);background:var(--metal);border:3px solid #071522;padding:14px 20px;cursor:pointer;text-decoration:none}
+.btn:hover,button:hover{filter:brightness(1.12)}
+.btn:active,button:active{transform:translateY(2px)}
+.btn.go{background:linear-gradient(#f0ffd9,#b2ff55 48%,#93e032 52%,#caff89)}
+.small{font-size:14px;margin-top:12px}
+#warn{background:#51233d;border:1px solid #ff62b0;color:#ffc4e3;padding:10px;margin:14px 0}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#tiles button{min-height:92px;font-size:28px;padding:0;background:#10253a;color:var(--c);border-color:var(--c);transition:background .15s}
+#tiles button.lit{background:var(--c);color:#000}
+#tiles[aria-disabled=true] button:not(.lit){opacity:.55;cursor:default}
+h2{font:900 italic 24px/1.2 "Arial Black",Arial,sans-serif;color:#fff;margin-bottom:14px}
+dl{margin:0;display:grid;grid-template-columns:minmax(150px,1fr) 2fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid #35597c}
+dt{color:var(--pink);font-weight:700;padding-right:16px}
+.text p{max-width:62ch}.text p+p{margin-top:14px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shots figure{margin:0}.shots img{display:block;width:100%;height:auto;border:2px solid #7ea6c8}
+figcaption{font-size:14px;margin-top:6px}
+footer{background:var(--metal);color:var(--ink);border-top:3px solid #071522;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;font-weight:700}
+footer a{color:#0b2033;padding:4px 0}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@media(max-width:600px){body{padding:8px 6px 32px}.body{padding:6px}.panel{padding:22px 18px}.speaker{width:60px;height:60px}
+dl{grid-template-columns:1fr}dd{border:0;padding-top:0}.shots{grid-template-columns:1fr}.actions>*{flex:1 1 100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="window" id="win">
+<div class="bar"><img src="rise.svg" alt=""><span>RISE.EXE</span><button id="x" aria-label="Close RISE.EXE (it will object)">×</button></div>
+<main class="body">
+<header class="panel chrome"><h1>RISE.EXE</h1><div class="speaker" aria-hidden="true"></div></header>
+
+<section class="panel lcd" aria-label="Download and demo">
+<div class="row"><span>LOCAL TIME</span><span id="ampm"></span><span id="date"></span></div>
+<svg id="clock" viewBox="0 0 560 104" role="img" aria-label="Clock showing your local time"></svg>
+<div id="idle">
+<p class="pitch">An aggressively Y2K alarm clock that refuses to close until you wake up.</p>
+</div>
+<div id="ring" hidden>
+<p id="warn" hidden>ESCAPE ATTEMPT DETECTED. Puzzle reset. Fanfare added.</p>
+<div class="row"><strong id="msg" role="status">WATCH THE SEQUENCE</strong><span id="count">0 / 5</span></div>
+<div id="tiles" aria-disabled="true"></div>
+<p class="small">Click the tiles, or press 1–4 or Q W E R.</p>
+</div>
+<div id="bars" aria-hidden="true"></div>
+<div class="actions">
+<a class="btn go" id="dl" href="https://github.com/tamarin08/rise-exe/releases/latest/download/RISE-Setup.exe">Download for Windows</a>
+<button id="test">Test alarm (makes noise)</button>
+<button id="replay" hidden>New sequence</button>
+<button id="mute" hidden aria-pressed="false">Mute</button>
+</div>
+<p class="small">Free. Windows 10 22H2 or 11, 64-bit. No admin rights needed. <a href="https://github.com/tamarin08/rise-exe/releases/latest">Portable version</a></p>
+</section>
+
+<section class="panel text">
+<h2>An alarm from hell</h2>
+<p>I wear Skullcandy Crushers, so the idea was harsh, bass-boosted synths with enough low end to drive the headphones' haptics. An alarm I can feel as well as hear.</p>
+<p>To stop it, get up, go to the laptop, and do a puzzle: four tiles, five flashes. Watch it, then repeat it. Avoiding the puzzle should be more inconvenient than doing it.</p>
+</section>
+
+<section class="panel">
+<h2>Things you will try</h2>
+<dl>
+<dt>Clicking X</dt><dd>Resets the puzzle and adds a brass and kazoo fanfare. Alt+F4 does the same.</dd>
+<dt>Muting your headphones</dt><dd>Moves the alarm to your speakers at 100% volume.</dd>
+<dt>Turning them off</dt><dd>Also speakers, once Windows sees them disconnect. Now everybody nearby can hear it.</dd>
+<dt>Reconnecting them</dt><dd>Too late. It stays on speakers until you finish the puzzle, then puts your volume back.</dd>
+<dt>Task Manager</dt><dd>Fine, that works. So does shutting down.</dd>
+</dl>
+</section>
+
+<section class="panel">
+<h2>Inside the machine</h2>
+<div class="shots">
+<figure><a href="screenshots/idle.png"><img src="screenshots/idle.png" width="930" height="945" loading="lazy" alt="RISE main window with a chrome frame and blue segmented clock"></a><figcaption>Clock and three sound presets</figcaption></figure>
+<figure><a href="screenshots/alarm-editor.png"><img src="screenshots/alarm-editor.png" width="930" height="945" loading="lazy" alt="Alarm editor with time, repeat and sound settings"></a><figcaption>One-time or repeating alarms</figcaption></figure>
+<figure><a href="screenshots/timer-editor.png"><img src="screenshots/timer-editor.png" width="930" height="945" loading="lazy" alt="Timer editor with duration settings"></a><figcaption>Timers, just as hostile</figcaption></figure>
+</div>
+</section>
+
+<section class="panel text">
+<h2>Before you trust it with a morning</h2>
+<p>RISE can wake a sleeping PC if Windows and your hardware allow it. It can't turn on one that's shut down. Stay signed in, and test an alarm a few minutes out first.</p>
+<p>The app is unsigned, so Windows may warn you when you run it. The <a href="https://github.com/tamarin08/rise-exe">source is public</a>, and each release includes checksums.</p>
+</section>
+</main>
+<footer><a href="https://github.com/tamarin08/rise-exe">Source on GitHub</a><a href="https://github.com/tamarin08/rise-exe#use-it">Manual</a><a href="https://github.com/tamarin08/rise-exe/issues">Report a bug</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)');
+// Seven-segment clock
+const SEG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const R={a:[12,2,48,9],b:[61,12,9,36],c:[61,56,9,36],d:[12,93,48,9],e:[2,56,9,36],f:[2,12,9,36],g:[12,47,48,9]};
+const box=(r,x,s='')=>`<rect x="${r[0]+x}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="2" class="${s}"/>`;
+const XS=[0,84,196,280,392,476];
+$('clock').innerHTML=XS.map(x=>Object.entries(R).map(([k,r])=>box(r,x,'off').replace('<rect',`<rect data-s="${k}"`)).join('')).join('')
+ +[171,367].map(x=>box([0,30,10,10],x,'on')+box([0,66,10,10],x,'on')).join('');
+const segs=[...$('clock').querySelectorAll('[data-s]')];
+function tick(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),t=p(d.getHours()%12||12)+p(d.getMinutes())+p(d.getSeconds());
+  segs.forEach((e,i)=>e.setAttribute('class',SEG[t[i/7|0]].includes(e.dataset.s)?'on':'off'));
+  $('ampm').textContent=d.getHours()<12?'AM':'PM';
+  $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+tick();setInterval(tick,1000);
+
+// Synths
+let ctx,master,music,analyser,loop,step=0,next=0,muted=false,escapes=0;
+function audio(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();music=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=128;
+    const c=ctx.createDynamicsCompressor();
+    music.connect(c);c.connect(master);master.connect(analyser);analyser.connect(ctx.destination);
+  }
+  master.gain.value=muted?0:.35;ctx.resume();
+}
+function note(type,f,t,len,vol,out=music,slide){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+len);
+}
+const LEAD=[440,0,440,523,0,440,622,587,440,0,440,523,0,659,622,523];
+function schedule(){
+  if(next<ctx.currentTime)next=ctx.currentTime+.03;
+  while(next<ctx.currentTime+.2){
+    const s=step++%16,l=LEAD[s];
+    if(s%4==0)note('sine',150,next,.25,.9,music,42);
+    note('sawtooth',s<8?55:s<12?65.4:49,next,.12,.4);
+    if(l)note('square',l,next,.1,.16);
+    if(escapes&&s%2==0)note('sawtooth',[523,659,784,1047][s/2%4],next,.16,.18);
+    next+=.11;
+  }
+}
+function chime(i){
+  const f=[523.25,659.26,783.99,1046.5][i],t=ctx.currentTime;
+  music.gain.cancelScheduledValues(t);music.gain.setValueAtTime(.2,t);music.gain.linearRampToValueAtTime(1,t+.5);
+  note('sine',f,t,.6,.7,master);note('sine',f*2.005,t,.35,.22,master);
+}
+function fanfare(){[392,523,659,784,659,1047].forEach((f,i)=>{const t=ctx.currentTime+i*.1;note('sawtooth',f,t,.2,.4,master,f*1.03);note('square',f*1.01,t,.2,.12,master)})}
+
+// Puzzle, same rules as the app
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let ringing=false,accept=false,seq=[],pos=0,run=0;
+const tiles=['#78d2ff','#b2ff55','#ff8cc4','#ffd166'].map((c,i)=>{
+  const b=document.createElement('button');b.textContent=i+1;b.style.setProperty('--c',c);b.setAttribute('aria-label','Tile '+(i+1));
+  b.onclick=()=>press(i);$('tiles').append(b);return b});
+async function flash(i,ms){tiles[i].classList.add('lit');chime(i);await wait(ms);tiles[i].classList.remove('lit')}
+async function play(intro){
+  const me=++run;accept=false;pos=0;seq=Array.from({length:5},()=>Math.random()*4|0);
+  tiles.forEach(b=>b.classList.remove('lit'));
+  $('tiles').setAttribute('aria-disabled',true);$('msg').textContent=intro||'WATCH THE SEQUENCE';$('count').textContent='0 / 5';
+  await wait(900);
+  for(const i of seq){if(me!=run)return;await flash(i,420);await wait(170)}
+  if(me!=run)return;
+  accept=true;$('tiles').setAttribute('aria-disabled',false);$('msg').textContent='YOUR TURN. REPEAT IT.';
+}
+function press(i){
+  if(!accept)return;
+  flash(i,180);
+  if(i!=seq[pos])return play('WRONG. WATCH THE NEW ONE.');
+  $('count').textContent=++pos+' / 5';
+  if(pos==5)stop();
+}
+function start(){
+  audio();ringing=true;escapes=0;step=0;next=0;loop=setInterval(schedule,50);
+  $('idle').hidden=$('test').hidden=true;$('ring').hidden=$('mute').hidden=$('replay').hidden=false;$('warn').hidden=true;
+  $('dl').hidden=true;$('mute').focus({preventScroll:true});play();draw();
+}
+function stop(){
+  ringing=accept=false;run++;clearInterval(loop);
+  $('ring').hidden=$('mute').hidden=$('replay').hidden=true;$('idle').hidden=$('test').hidden=$('dl').hidden=false;
+  const p=document.querySelector('.pitch');p.setAttribute('role','status');
+  p.textContent=escapes?`You're awake. Escape attempts: ${escapes}. Now imagine that at 7 AM.`:"You're awake. Now imagine that at 7 AM.";
+  $('test').textContent='Do it again';$('test').focus({preventScroll:true});
+}
+function setMute(m){muted=m;if(master)master.gain.value=m?0:.35;$('mute').textContent=m?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',m)}
+$('test').onclick=start;$('replay').onclick=()=>play();$('mute').onclick=()=>setMute(!muted);
+$('x').onclick=()=>{
+  if(!ringing)start();
+  escapes++;$('warn').hidden=false;fanfare();play('NICE TRY. WATCH AGAIN.');
+  $('win').classList.remove('shake');void $('win').offsetWidth;$('win').classList.add('shake');
+  $('warn').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'});
+};
+addEventListener('keydown',e=>{
+  if(!ringing||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key=='Escape')return setMute(true);
+  const i='1234'.indexOf(e.key),j='qwer'.indexOf(e.key.toLowerCase()),n=i>=0?i:j;
+  if(n>=0){e.preventDefault();press(n)}
+});
+// Spectrum
+$('bars').innerHTML='<i></i>'.repeat(28);
+const bars=[...$('bars').children],data=new Uint8Array(64);
+function draw(){
+  if(ringing&&!still.matches)analyser.getByteFrequencyData(data);else data.fill(0);
+  bars.forEach((b,i)=>b.style.transform=`scaleY(${Math.max(.07,data[i]/255)})`);
+  if(ringing)requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
